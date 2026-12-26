@@ -82781,7 +82781,8 @@ do
 		local paths, names = {}, {}
 		if onDisk then
 			pcall(function()
-				paths = files.list(FOLDER)
+				local got = files.list(FOLDER) -- папки ещё нет: одни экзекуторы падают, другие отдают nil
+						paths = typeof(got) == "table" and got or {}
 			end)
 		else
 			for path in pairs(memory) do
@@ -82789,7 +82790,7 @@ do
 			end
 		end
 		for _, path in ipairs(paths) do -- экзекуторы отдают и просто имя, и полный путь с любыми чертами
-			local name = path ~= OPTIONS and string.match(path, "([^/\\]+)%.json$")
+			local name = typeof(path) == "string" and path ~= OPTIONS and string.match(path, "([^/\\]+)%.json$")
 			if name then
 				table.insert(names, name)
 			end
